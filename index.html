@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamWatch 2K</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=VT323&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, sparkly, millennium-bug optimism; a fan site from 2001 that somehow has live data
+   IDEA: a chrome media-player skin / desktop of Win2K-era windows floating over a starfield
+   PICTURE: the #1 streamer "trophy" window with a giant LCD viewer count and spinning chrome star
+   COLOUR and TYPE: midnight-violet desktop, brushed-silver windows, hot pink + cyber cyan accents; Audiowide titles, VT323 LCD digits, Nunito body
+   LAYOUT: chrome header + news marquee, tab bar like toolbar buttons, one window per tab, stacked under 600px */
+:root{color-scheme:light;--desk:#120a3a;--desk2:#2a0f6b;--chrome1:#f4f6fb;--chrome2:#c9cfdd;--ink:#14122b;--pink:#ff2fa8;--cyan:#16e0ff;--lime:#b6ff3b;--lcd:#0c1a12;--lcdt:#7dffb0;--twitch:#9146ff;--kick:#53fc18}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;color:var(--ink);font:16px/1.55 Nunito,Verdana,Tahoma,sans-serif;overflow-x:clip;min-height:100vh;
+ background:radial-gradient(1200px 600px at 80% -10%,#5b1fb8 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#0a5f8f 0,transparent 60%),linear-gradient(180deg,var(--desk2),var(--desk))}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1.4px 1.4px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#bdf,transparent),radial-gradient(1.6px 1.6px at 160px 60px,#fcf,transparent),radial-gradient(1px 1px at 230px 170px,#fff,transparent);background-size:260px 220px}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:38vh;pointer-events:none;opacity:.25;background:linear-gradient(transparent 0 96%,var(--cyan) 96%) 0 0/100% 34px,linear-gradient(90deg,transparent 0 97%,var(--pink) 97%) 0 0/60px 100%;transform:perspective(300px) rotateX(55deg);transform-origin:bottom;mask-image:linear-gradient(transparent,#000)}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:18px max(3vw,12px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;justify-content:space-between}
+.logo{font:400 clamp(30px,5.4vw,52px)/1.05 Audiowide,sans-serif;margin:0;background:linear-gradient(180deg,#fff 0,#dfe6f5 42%,#7d8aa8 50%,#eef3ff 58%,#a9b6d4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3a1b7a) drop-shadow(0 0 14px rgba(255,47,168,.55))}
+.logo small{display:block;font:20px/1 VT323,monospace;color:var(--cyan);-webkit-text-fill-color:var(--cyan);filter:none;letter-spacing:.5px}
+.status{display:flex;gap:8px;align-items:center;font:20px/1 VT323,monospace;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px}
+.dot{width:10px;height:10px;border-radius:50%;background:#ffb02e;box-shadow:0 0 8px #ffb02e}.dot.on{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.ticker{margin:16px 0 14px;border:2px solid #fff;border-radius:6px;background:#000;color:var(--lime);font:21px/1 VT323,monospace;overflow:hidden;white-space:nowrap;box-shadow:inset 0 0 12px rgba(182,255,59,.3)}
+.ticker span{display:inline-block;padding:8px 0 8px 100%;animation:tick 70s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+nav a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:22px;text-decoration:none;color:var(--ink);font-weight:800;border:1px solid #fff;background:linear-gradient(180deg,#fff,#cfd6e6 48%,#b3bdd3 52%,#e6ebf5);box-shadow:0 3px 0 #4a2a99,0 0 0 1px #6b5aa8}
+nav a[aria-current=page]{background:linear-gradient(180deg,#ffd1ee,#ff6cc4 48%,#ff2fa8 52%,#ff8fd3);color:#fff;text-shadow:0 1px 0 #a0005e}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.win{background:linear-gradient(180deg,var(--chrome1),var(--chrome2));border:1px solid #fff;border-radius:10px;box-shadow:0 0 0 1px #5d4aa0,0 14px 40px rgba(0,0,0,.45);margin-bottom:18px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;color:#fff;font:15px/1.2 Audiowide,sans-serif;background:linear-gradient(90deg,#0a2a8f,#2d6cf0 55%,#8fb8ff)}
+.bar b{flex:1;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar i{width:18px;height:18px;border-radius:4px;border:1px solid #fff;background:linear-gradient(#e9eefc,#aab6d6);flex:none}
+.bar i:last-child{background:linear-gradient(#ff8a8a,#d12a2a)}
+.body{padding:clamp(14px,2.4vw,24px)}
+h2{font:400 clamp(24px,3.4vw,34px)/1.1 Audiowide,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 14px;color:#3b3760}
+.note{font-size:13px;color:#4a4670}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+.crown{position:relative;border-radius:10px;padding:20px;color:#fff;background:linear-gradient(135deg,#2b0a6e,#7a1fb8 60%,#ff2fa8);overflow:hidden;min-height:260px}
+.crown svg.star{position:absolute;right:-30px;top:-30px;width:220px;height:220px;opacity:.9;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.crown .who{position:relative;font:400 clamp(30px,5vw,48px)/1.05 Audiowide,sans-serif;margin:6px 0 4px;text-shadow:0 0 18px rgba(22,224,255,.6)}
+.lcd{position:relative;display:inline-block;margin-top:12px;padding:6px 16px;background:var(--lcd);border:2px solid #9aa4c2;border-radius:6px;color:var(--lcdt);font:clamp(44px,7vw,72px)/1 VT323,monospace;text-shadow:0 0 10px rgba(125,255,176,.7);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font:700 13px/1 Nunito,sans-serif;padding:5px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+.pill.twitch{background:var(--twitch)}.pill.kick{background:#1d7a00}.pill.live{background:#e3002b}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:#fff;border:1px solid #b9c1d8;border-radius:8px;padding:12px;box-shadow:inset 0 -3px 0 #e3e8f4}
+.tile .k{font-size:13px;color:#4a4670}.tile .v{font:34px/1 VT323,monospace;color:#2b0a6e;white-space:nowrap}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 10px}
+.seg{display:inline-flex;border:1px solid #8a93b3;border-radius:22px;overflow:hidden;background:#fff}
+.seg button{min-height:44px;padding:0 16px;border:0;background:transparent;font:700 15px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#8ff3ff,#16e0ff);color:#00303a}
+button.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #fff;cursor:pointer;font:800 15px Nunito,sans-serif;color:#fff;background:linear-gradient(180deg,#ff8fd3,#ff2fa8 50%,#d1007f);box-shadow:0 2px 0 #6b0042}
+button.btn.alt{color:var(--ink);background:linear-gradient(180deg,#fff,#c9d1e3)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #b9c1d8;border-radius:8px;overflow:hidden}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #e1e5f0;vertical-align:middle}
+th{font:400 13px/1.2 Audiowide,sans-serif;background:linear-gradient(180deg,#eef1f8,#d5dbe9);white-space:nowrap}
+td.n,th.n{text-align:right;font:22px/1 VT323,monospace;white-space:nowrap}
+th.n{font:400 13px/1.2 Audiowide,sans-serif}
+tr:nth-child(even) td{background:#f6f7fc}
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;margin-right:8px;font:400 14px Audiowide,sans-serif;color:#fff;vertical-align:middle;border:2px solid #fff;box-shadow:0 0 0 1px #8a93b3}
+.meter{height:10px;border-radius:6px;background:#e4e7f2;margin-top:4px;overflow:hidden}.meter>div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink))}
+.dim{color:#8a86a8}
+.est{font-size:12px;color:#4a4670}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #b9c1d8;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card .thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#2b0a6e,#ff2fa8);display:grid;place-items:center;color:#fff;font:400 18px Audiowide,sans-serif;position:relative}
+.card .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .thumb .views{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.7);color:var(--lime);font:20px/1 VT323,monospace;padding:3px 8px;border-radius:4px}
+.card .in{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card a{color:#2d2bd6;font-weight:800}
+.feed{display:grid;gap:12px}
+.post{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;background:#fff;border:1px solid #b9c1d8;border-radius:10px;padding:14px}
+.post .meta{font-size:13px;color:#4a4670}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.links a{flex:none;font:700 13px Nunito,sans-serif;text-decoration:none;color:var(--ink);padding:6px 10px;border-radius:999px;background:linear-gradient(180deg,#fff,#d5dbe9);border:1px solid #9aa4c2}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;min-height:44px;font:16px Nunito,sans-serif;padding:8px 12px;border-radius:8px;border:1px solid #8a93b3;background:#fff}
+pre{overflow-x:auto;background:#000;color:var(--lime);font:17px/1.3 VT323,monospace;padding:12px;border-radius:8px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:8px;background:#fff6c7;border:1px solid #e0c34a;font-size:14px}
+.msg.ok{background:#dcffe7;border-color:#38b267}
+footer{color:#cfc8ff;font-size:13px;text-align:center;margin-top:24px}
+footer a{color:var(--cyan)}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font:400 12px Audiowide,sans-serif;color:#4a4670}.stack td:empty{display:none}.stack td.n{text-align:start}}
+@media(prefers-reduced-motion:reduce){.ticker span,.crown svg.star{animation:none}.ticker span{padding-left:12px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 class="logo">StreamWatch 2K<small>&gt;&gt; Twitch + Kick stat-o-matic v2.0 &lt;&lt;</small></h1>
+  <div class="status" role="status"><span class="dot" id="dot"></span><span id="mode">SNAPSHOT MODE</span></div>
+</header>
+<div class="ticker" aria-label="Headlines"><span id="tick">Loading the news wire...</span></div>
+<nav aria-label="Sections">
+  <a href="#streamers" data-t="streamers">★ Top Streamers</a>
+  <a href="#clips" data-t="clips">✂ Top Clipped</a>
+  <a href="#socials" data-t="socials">☎ Socials Feed</a>
+  <a href="#live" data-t="live">⚡ Live Link</a>
+</nav>
+
+<section class="win" id="v-streamers">
+  <div class="bar"><i></i><b>top_streamers.exe</b><i></i><i></i></div>
+  <div class="body">
+    <div class="hero">
+      <div class="crown">
+        <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#b9c4e4"/><stop offset=".5" stop-color="#6d78a0"/><stop offset=".6" stop-color="#eef2ff"/><stop offset="1" stop-color="#9aa6cc"/></linearGradient></defs><path d="M50 4 61 38 96 38 68 59 79 94 50 73 21 94 32 59 4 38 39 38Z" fill="url(#cg)" stroke="#fff" stroke-width="1.5"/></svg>
+        <span class="pill live" id="cBadge">#1 MOST VIEWED</span>
+        <div class="who" id="cName">—</div>
+        <div id="cMeta"></div>
+        <div class="lcd" id="cNum">000000</div>
+        <div id="cLbl" style="position:relative;margin-top:6px;font-size:14px"></div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="Platform" id="plat">
+        <button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="twitch">Twitch</button><button aria-pressed="false" data-v="kick">Kick</button>
+      </div>
+      <div class="seg" role="group" aria-label="Rank by" id="sortby">
+        <button aria-pressed="true" data-v="avg">Viewers</button><button aria-pressed="false" data-v="hw">Hours watched</button><button aria-pressed="false" data-v="msgs">Chat</button>
+      </div>
+    </div>
+    <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>#</th><th>Streamer</th><th class="n">Viewers</th><th class="n">Est. real</th><th class="n">Chat msg/min</th><th class="n">Chatters 5m</th><th class="n">Hours watched</th><th class="n">Peak</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="srcNote"></p>
+  </div>
+</section>
+
+<section class="win" id="v-clips" hidden>
+  <div class="bar"><i></i><b>top_clipped.mpg</b><i></i><i></i></div>
+  <div class="body">
+    <h2>Most clipped this week</h2>
+    <p class="sub" id="clipSub"></p>
+    <div class="grid" id="clipGrid"></div>
+  </div>
+</section>
+
+<section class="win" id="v-socials" hidden>
+  <div class="bar"><i></i><b>socials_feed.htm</b><i></i><i></i></div>
+  <div class="body two">
+    <div>
+      <h2>What's going on</h2>
+      <p class="sub">Recent headlines about the streamers on the board. Each one links to its source.</p>
+      <div class="feed" id="feed"></div>
+    </div>
+    <div>
+      <h2>Social link hub</h2>
+      <p class="sub">Jump to each streamer's channel, clips and live posts on X, YouTube and TikTok.</p>
+      <label for="who">Find a streamer</label>
+      <input id="who" type="search" placeholder="Type a name, e.g. Caedrel" autocomplete="off">
+      <div class="feed" id="hub" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="win" id="v-live" hidden>
+  <div class="bar"><i></i><b>live_link.cfg</b><i></i><i></i></div>
+  <div class="body two">
+    <div>
+      <h2>Plug in live data</h2>
+      <p class="sub">Live mode pulls the top live streams, their clips and real chat counts every 60 seconds. Open the downloaded <b>streamwatch2k.html</b> file in Chrome on your computer for this; the Claude preview blocks outside network calls, so it stays in snapshot mode here.</p>
+      <form id="cfg">
+        <label for="tId">Twitch Client ID</label><input id="tId" autocomplete="off">
+        <label for="tTok">Twitch app access token</label><input id="tTok" type="password" autocomplete="off">
+        <label for="kId">Kick Client ID (optional)</label><input id="kId" autocomplete="off">
+        <label for="kSec">Kick Client Secret (optional)</label><input id="kSec" type="password" autocomplete="off">
+        <label for="base">"Real viewer" baseline: healthy share of viewers chatting in 5 min</label>
+        <select id="base"><option value="0.01">1% (big just-chatting streams)</option><option value="0.02" selected>2% (default)</option><option value="0.04">4% (smaller, chattier streams)</option></select>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" type="submit">Connect + go live</button><button class="btn alt" type="button" id="clr">Clear keys</button></div>
+      </form>
+      <div class="msg" id="liveMsg" hidden></div>
+    </div>
+    <div>
+      <h2>Getting keys</h2>
+      <p>1. Make a free app at <a href="https://dev.twitch.tv/console/apps">dev.twitch.tv/console/apps</a> (redirect URL: http://localhost). Copy the Client ID and make a secret.</p>
+      <p>2. Get an app token from Terminal:</p>
+      <pre>curl -X POST https://id.twitch.tv/oauth2/token \
+ -d client_id=YOUR_ID \
+ -d client_secret=YOUR_SECRET \
+ -d grant_type=client_credentials</pre>
+      <p>Paste the <b>access_token</b> above. It lasts about 60 days.</p>
+      <p>3. Kick (optional): create an app at <a href="https://kick.com/settings/developer">kick.com/settings/developer</a>. Kick's servers may refuse calls made straight from a browser; if so, Kick stays on the snapshot numbers.</p>
+      <p class="note"><b>How "Est. real" works:</b> chat is read anonymously from Twitch's public chat feed. If fewer viewers chat than the baseline you pick, the estimate scales the viewer count down to match. It is a rough engagement signal, not a bot detector. Keys are saved only in this browser.</p>
+    </div>
+  </div>
+</section>
+
+<footer>Snapshot sources: TwitchTracker (Twitch, last 30 days, Nov 2026), Streams Charts (Kick, last 7 days, late Nov 2026), Dexerto, IBTimes, esports.gg. Best viewed in 1024×768 ✦ <a href="#streamers">Back to top</a></footer>
+</div>
+
+<script>
+{
+const SNAP=[
+ {name:"westcol",plat:"kick",avg:445495,hw:17337140,peak:2582081,air:"38h 55m",fol:"5.04M"},
+ {name:"AdinRoss",plat:"twitch",avg:141211,hw:988475,peak:275914,air:"7h",fol:""},
+ {name:"Caedrel",plat:"twitch",avg:136983,hw:30426300,peak:493785,air:"222.1h",fol:""},
+ {name:"sxb",plat:"kick",avg:76293,hw:12817145,peak:250573,air:"168h",fol:"2.65M"},
+ {name:"caseoh_",plat:"twitch",avg:59627,hw:5814645,peak:299903,air:"97.5h",fol:""},
+ {name:"Kamet0",plat:"twitch",avg:54237,hw:6898888,peak:419458,air:"127.2h",fol:""},
+ {name:"ibai",plat:"twitch",avg:46722,hw:5001583,peak:9189762,air:"107.1h",fol:""},
+ {name:"zackrawrr",plat:"twitch",avg:40576,hw:9705196,peak:346836,air:"239.2h",fol:""},
+ {name:"HasanAbi",plat:"twitch",avg:37648,hw:8271864,peak:357084,air:"219.7h",fol:""},
+ {name:"absi",plat:"kick",avg:34289,hw:3397374,peak:87239,air:"99h 5m",fol:"1.31M"},
+ {name:"maherco",plat:"kick",avg:30892,hw:5189668,peak:73082,air:"168h",fol:"1.24M"},
+ {name:"eliasn97",plat:"twitch",avg:29974,hw:6924428,peak:232503,air:"231h",fol:""},
+ {name:"Trymacs",plat:"twitch",avg:29299,hw:7341430,peak:365000,air:"250.6h",fol:""},
+ {name:"Jynxzi",plat:"twitch",avg:29122,hw:8397225,peak:500919,air:"288.4h",fol:""}
+];
+const NEWS=[
+ {who:"TheBurntPeanut",plat:"twitch",t:"GTA 6 launch week set streaming records, with roughly 420M hours watched; TheBurntPeanut and IShowSpeed led the charge.",src:"Dexerto",u:"https://www.dexerto.com/twitch/news/"},
+ {who:"IShowSpeed",plat:"",t:"IShowSpeed got emotional on stream after beating GTA 6 in a 52-hour no-sleep run.",src:"Dexerto",u:"https://www.dexerto.com/twitch/news/"},
+ {who:"zackrawrr",plat:"twitch",t:"Asmongold reacted after GTA 6 players spotted him on an in-game wanted poster.",src:"Dexerto",u:"https://www.dexerto.com/twitch/news/"},
+ {who:"ibai",plat:"twitch",t:"Ibai raided a zero-viewer GTA 6 streamer with thousands of viewers, and the streamer was not thrilled.",src:"Dexerto",u:"https://www.dexerto.com/twitch/news/"},
+ {who:"Ludwig",plat:"",t:"Ludwig posted a top score in the word game Krillion while blindfolded; the dev is now rethinking autocorrect.",src:"Dexerto",u:"https://www.dexerto.com/twitch/news/"},
+ {who:"IShowSpeed",plat:"",t:"Streamer Awards (Nov 12, LA): IShowSpeed took Streamer of the Year for the third year running.",src:"IBTimes",u:"https://www.ibtimes.co.uk/kai-cenat-three-awards-ishowspeed-streamer-year-1832035"},
+ {who:"KaiCenat",plat:"twitch",t:"Kai Cenat won three Streamer Awards, including Best Streamed Event and Best Mainstream Collab with Tyla.",src:"IBTimes",u:"https://www.ibtimes.co.uk/kai-cenat-three-awards-ishowspeed-streamer-year-1832035"},
+ {who:"Caedrel",plat:"twitch",t:"Esports Awards (Nov 17): Caedrel, Jynxzi and CaseOh were up for Streamer of the Year; IShowSpeed won.",src:"esports.gg",u:"https://esports.gg/news/esports/ishowspeed-wins-streamer-of-the-year-at-esports-awards-2026/"},
+ {who:"Twitch",plat:"twitch",t:"Twitch changed ads so streamers can earn more while playing GTA 6; Kick and Twitch both handed out GTA 6 codes to viewers before launch.",src:"Dexerto",u:"https://www.dexerto.com/twitch/news/"},
+ {who:"westcol",plat:"kick",t:"Streams Charts ranks westcol as the most-watched streamer on any platform this week, ahead of sxb and maherco.",src:"Streams Charts",u:"https://streamscharts.com/channels"}
+];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n==null||isNaN(n)?"—":Number(n).toLocaleString("en-US");
+const short=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?1:2)+"M":n>=1e3?(n/1e3).toFixed(n>=1e5?0:1)+"K":String(n);
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const av=n=>`<span class="av" style="background:linear-gradient(135deg,hsl(${hue(n)} 85% 60%),hsl(${(hue(n)+60)%360} 80% 40%))">${esc(n.slice(0,2).toUpperCase())}</span>`;
+const pill=p=>p?`<span class="pill ${p}">${p==="kick"?"Kick":"Twitch"}</span>`:"";
+const chanUrl=(n,p)=>p==="kick"?`https://kick.com/${encodeURIComponent(n.toLowerCase())}`:`https://www.twitch.tv/${encodeURIComponent(n.toLowerCase())}`;
+const clipUrl=(n,p)=>p==="kick"?chanUrl(n,p)+"/clips":chanUrl(n,p)+"/clips?filter=clips&range=7d";
+const S={live:false,plat:"all",sort:"avg",rows:SNAP.map(r=>({...r})),clips:[],chat:{},base:0.02,ws:null,timer:null,kickTok:null};
+const store={get(k){try{return localStorage.getItem("sw2k_"+k)||""}catch(e){return""}},set(k,v){try{v?localStorage.setItem("sw2k_"+k,v):localStorage.removeItem("sw2k_"+k)}catch(e){}}};
+
+function chatStats(name){
+  const c=S.chat[name.toLowerCase()];if(!c)return null;
+  const now=Date.now();c.msgs=c.msgs.filter(m=>now-m.t<300000);
+  const lastMin=c.msgs.filter(m=>now-m.t<60000).length;
+  const users=new Set(c.msgs.map(m=>m.u)).size;
+  const span=Math.min(5,(now-c.since)/60000);
+  return {mpm:span<1?lastMin:Math.round(c.msgs.length/span),users,warm:span>=2};
+}
+function estReal(r,cs){if(!cs||!cs.warm||!r.avg)return null;const ratio=cs.users/r.avg;return Math.round(r.avg*Math.min(1,ratio/S.base))}
+
+function renderTable(){
+  let rows=S.rows.filter(r=>S.plat==="all"||r.plat===S.plat);
+  rows.forEach(r=>{r.cs=chatStats(r.name);r.real=estReal(r,r.cs)});
+  const key=S.sort==="msgs"?(r=>r.cs?r.cs.mpm:-1):(r=>r[S.sort]??-1);
+  rows.sort((a,b)=>key(b)-key(a));
+  const max=Math.max(...rows.map(r=>r.avg||0),1);
+  $("#tbl tbody").innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${av(r.name)}<a href="${chanUrl(r.name,r.plat)}" style="color:var(--ink);font-weight:800">${esc(r.name)}</a> ${pill(r.plat)}${r.title?`<div class="est">${esc(r.title)}</div>`:""}<div class="meter"><div style="width:${(r.avg/max*100).toFixed(1)}%"></div></div></td><td class="n">${fmt(r.avg)}</td><td class="n">${r.real!=null?fmt(r.real):`<span class="dim">${S.live&&r.plat==="twitch"?"warming":"live only"}</span>`}</td><td class="n">${r.cs?fmt(r.cs.mpm):'<span class="dim">—</span>'}</td><td class="n">${r.cs?fmt(r.cs.users):'<span class="dim">—</span>'}</td><td class="n">${r.hw!=null?fmt(r.hw):'<span class="dim">—</span>'}</td><td class="n">${r.peak!=null?fmt(r.peak):'<span class="dim">—</span>'}</td></tr>`).join(""):`<tr><td colspan="8">No streams to show for this filter yet.</td></tr>`;
+  const top=rows[0];
+  if(top){
+    $("#cName").textContent=top.name;
+    $("#cMeta").innerHTML=pill(top.plat)+(top.game?` <span class="pill" style="background:#0a2a8f">${esc(top.game)}</span>`:"");
+    const v=S.sort==="hw"?top.hw:S.sort==="msgs"&&top.cs?top.cs.mpm:top.avg;
+    $("#cNum").textContent=fmt(v);
+    $("#cLbl").textContent=S.sort==="hw"?"hours watched":S.sort==="msgs"?"chat messages per minute":S.live?"watching right now":"average viewers";
+    $("#cBadge").textContent=S.live?"#1 LIVE RIGHT NOW":"#1 MOST VIEWED";
+  }
+  const tw=S.rows.filter(r=>r.plat==="twitch"),kk=S.rows.filter(r=>r.plat==="kick");
+  const sum=a=>a.reduce((s,r)=>s+(r.avg||0),0);
+  const allCs=S.rows.map(r=>chatStats(r.name)).filter(Boolean);
+  const tiles=[
+    ["Twitch viewers on board",short(sum(tw))],
+    ["Kick viewers on board",short(sum(kk))],
+    S.live?["Chat messages / min",fmt(allCs.reduce((s,c)=>s+c.mpm,0))]:["Top hours watched",short(Math.max(...S.rows.map(r=>r.hw||0)))],
+    S.live?["Unique chatters (5 min)",fmt(allCs.reduce((s,c)=>s+c.users,0))]:["Streamers tracked",String(S.rows.length)]
+  ];
+  $("#tiles").innerHTML=tiles.map(t=>`<div class="tile"><div class="k">${esc(t[0])}</div><div class="v">${esc(t[1])}</div></div>`).join("");
+  $("#srcNote").textContent=S.live?"Live: current viewers from the Twitch and Kick APIs, refreshed every 60s. Chat counts come from Twitch's public chat and need ~2 minutes to warm up. Hours watched and peak are not available live.":"Snapshot: Twitch rows are 30-day averages from TwitchTracker (Nov 2026); Kick rows are 7-day averages from Streams Charts (late Nov 2026). Peak is as each source lists it (TwitchTracker shows all-time peak). Chat and real-viewer columns fill in once you connect Live Link.";
+}
+
+function renderClips(){
+  const g=$("#clipGrid");
+  if(S.clips.length){
+    $("#clipSub").textContent="The most-viewed clips from the top live Twitch channels over the past 7 days, ranked by views.";
+    g.innerHTML=S.clips.slice(0,24).map(c=>`<div class="card"><div class="thumb">${/^https:\/\//.test(c.thumbnail_url)?`<img alt="" loading="lazy" src="${esc(c.thumbnail_url)}">`:""}<span class="views">${fmt(c.view_count)} views</span></div><div class="in"><b>${esc(c.title)}</b><span class="note">${esc(c.broadcaster_name)} · clipped by ${esc(c.creator_name)} · ${esc(new Date(c.created_at).toLocaleDateString())}</span>${/^https:\/\//.test(c.url)?`<a href="${esc(c.url)}">Watch clip ↗</a>`:""}</div></div>`).join("");
+    return;
+  }
+  $("#clipSub").textContent="Clip rankings need Live Link (the Twitch clips API). Until then, each card opens that streamer's own 7-day top clips.";
+  g.innerHTML=[...S.rows].sort((a,b)=>b.avg-a.avg).map(r=>`<div class="card"><div class="thumb">${esc(r.name)}<span class="views">${short(r.avg)} avg</span></div><div class="in">${pill(r.plat)}<span class="note">${r.plat==="kick"?"Kick clips page":"Twitch clips, last 7 days"}</span><a href="${clipUrl(r.name,r.plat)}">Open top clips ↗</a></div></div>`).join("");
+}
+
+function renderSocials(){
+  $("#feed").innerHTML=NEWS.map(n=>`<div class="post">${av(n.who)}<div><b>${esc(n.who)}</b> ${pill(n.plat)}<div>${esc(n.t)}</div><div class="meta">Source: <a href="${esc(n.u)}">${esc(n.src)} ↗</a></div></div></div>`).join("");
+  const q=$("#who").value.trim().toLowerCase();
+  const names=[...new Map([...S.rows,...NEWS.map(n=>({name:n.who,plat:n.plat}))].filter(r=>r.name!=="Twitch").map(r=>[r.name.toLowerCase(),r])).values()].filter(r=>!q||r.name.toLowerCase().includes(q));
+  $("#hub").innerHTML=names.length?names.map(r=>{const n=encodeURIComponent(r.name);return`<div class="post">${av(r.name)}<div><b>${esc(r.name)}</b> ${pill(r.plat)}<div class="links"><a href="${chanUrl(r.name,r.plat||"twitch")}">Channel</a><a href="${clipUrl(r.name,r.plat||"twitch")}">Clips</a><a href="https://x.com/search?q=${n}&f=live">X live posts</a><a href="https://www.youtube.com/results?search_query=${n}&sp=CAI%253D">YouTube latest</a><a href="https://www.tiktok.com/search?q=${n}">TikTok</a><a href="https://www.instagram.com/explore/search/keyword/?q=${n}">Instagram</a></div></div></div>`}).join(""):`<p class="note">No match. Try another spelling.</p>`;
+}
+
+function renderTicker(){$("#tick").textContent=NEWS.map(n=>"★ "+n.t).join("   ")}
+function render(){renderTable();renderClips();renderSocials()}
+
+/* ---------- live mode ---------- */
+function msg(t,ok){const m=$("#liveMsg");m.hidden=false;m.className="msg"+(ok?" ok":"");m.textContent=t}
+async function helix(path){
+  const r=await fetch("https://api.twitch.tv/helix/"+path,{headers:{"Client-Id":store.get("tId"),"Authorization":"Bearer "+store.get("tTok")}});
+  if(!r.ok)throw new Error("Twitch said "+r.status+(r.status===401?" (token expired or wrong Client ID)":""));
+  return r.json();
+}
+async function kickStreams(){
+  const id=store.get("kId"),sec=store.get("kSec");if(!id||!sec)return[];
+  try{
+    if(!S.kickTok){
+      const r=await fetch("https://id.kick.com/oauth/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"client_credentials",client_id:id,client_secret:sec})});
+      if(!r.ok)throw new Error("token "+r.status);S.kickTok=(await r.json()).access_token;
+    }
+    const r=await fetch("https://api.kick.com/public/v1/livestreams?sort=viewer_count&limit=15",{headers:{Authorization:"Bearer "+S.kickTok}});
+    if(!r.ok)throw new Error("streams "+r.status);
+    const j=await r.json();
+    return (j.data||[]).map(s=>({name:String(s.slug||s.channel?.slug||s.broadcaster_user_id),plat:"kick",avg:s.viewer_count,title:s.stream_title,game:s.category?.name,hw:null,peak:null}));
+  }catch(e){S.kickErr="Kick live failed ("+e.message+"), so Kick shows snapshot numbers.";return null}
+}
+function chatJoin(names){
+  const want=names.map(n=>n.toLowerCase());
+  for(const n of want)if(!S.chat[n])S.chat[n]={msgs:[],since:Date.now()};
+  const send=()=>{S.ws.send("JOIN "+want.map(n=>"#"+n).join(","))};
+  if(S.ws&&S.ws.readyState===1)return send();
+  try{
+    const ws=new WebSocket("wss://irc-ws.chat.twitch.tv:443");S.ws=ws;
+    ws.onopen=()=>{ws.send("PASS SCHMOOPIIE");ws.send("NICK justinfan"+Math.floor(1e4+Math.random()*8e4));send()};
+    ws.onmessage=e=>{for(const line of String(e.data).split("\r\n")){
+      if(line.startsWith("PING")){ws.send("PONG :tmi.twitch.tv");continue}
+      const m=line.match(/^:([^!]+)![^ ]+ PRIVMSG #([^ ]+) :/);
+      if(m){const c=S.chat[m[2]];if(c)c.msgs.push({t:Date.now(),u:m[1]})}
+    }};
+    ws.onclose=()=>{S.ws=null};
+  }catch(e){}
+}
+async function refresh(){
+  try{
+    const j=await helix("streams?first=15");
+    const tw=(j.data||[]).map(s=>({name:s.user_login,plat:"twitch",avg:s.viewer_count,title:s.title,game:s.game_name,id:s.user_id,hw:null,peak:null}));
+    const kk=await kickStreams();
+    const kickRows=kk&&kk.length?kk:SNAP.filter(r=>r.plat==="kick");
+    S.rows=[...tw,...kickRows];S.live=true;
+    $("#dot").classList.add("on");$("#mode").textContent="LIVE · "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+    chatJoin(tw.slice(0,10).map(r=>r.name));
+    if(!S.clipsAt||Date.now()-S.clipsAt>600000){
+      const since=new Date(Date.now()-7*864e5).toISOString();
+      const all=await Promise.all(tw.slice(0,10).map(r=>helix(`clips?broadcaster_id=${r.id}&started_at=${since}&first=5`).then(x=>x.data||[]).catch(()=>[])));
+      S.clips=all.flat().sort((a,b)=>b.view_count-a.view_count);S.clipsAt=Date.now();
+    }
+    msg("Connected. "+tw.length+" Twitch streams loaded"+(S.kickErr?". "+S.kickErr:kk&&kk.length?", plus "+kk.length+" live Kick streams.":"."),true);
+    render();
+  }catch(e){
+    S.live=false;$("#dot").classList.remove("on");$("#mode").textContent="SNAPSHOT MODE";
+    msg(/Failed to fetch|NetworkError|Load failed/i.test(e.message)?"Couldn't reach Twitch from here. If you're viewing this inside Claude, outside calls are blocked: open the downloaded streamwatch2k.html in your browser instead.":e.message);
+  }
+}
+function startLive(){clearInterval(S.timer);refresh();S.timer=setInterval(refresh,60000)}
+setInterval(()=>{if(S.live)renderTable()},5000);
+
+/* ---------- wiring ---------- */
+function seg(id,key){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;for(const x of $(id).children)x.setAttribute("aria-pressed",x===b);S[key]=b.dataset.v;renderTable()})}
+seg("#plat","plat");seg("#sortby","sort");
+$("#who").addEventListener("input",renderSocials);
+for(const k of["tId","tTok","kId","kSec"])$("#"+k).value=store.get(k);
+const b0=store.get("base");if(b0){$("#base").value=b0;S.base=+b0}
+$("#base").addEventListener("change",e=>{S.base=+e.target.value;store.set("base",e.target.value);renderTable()});
+$("#cfg").addEventListener("submit",e=>{e.preventDefault();for(const k of["tId","tTok","kId","kSec"])store.set(k,$("#"+k).value.trim());S.kickTok=null;S.kickErr="";
+  if(!store.get("tId")||!store.get("tTok"))return msg("Add your Twitch Client ID and access token first.");msg("Connecting...");startLive()});
+$("#clr").addEventListener("click",()=>{for(const k of["tId","tTok","kId","kSec"]){store.set(k,"");$("#"+k).value=""}clearInterval(S.timer);S.live=false;S.rows=SNAP.map(r=>({...r}));S.clips=[];$("#dot").classList.remove("on");$("#mode").textContent="SNAPSHOT MODE";msg("Keys cleared. Back to snapshot data.",true);render()});
+const views=["streamers","clips","socials","live"];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"streamers";for(const x of views)$("#v-"+x).hidden=x!==v;for(const a of document.querySelectorAll("nav a"))a.dataset.t===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")}
+addEventListener("hashchange",route);route();
+renderTicker();render();
+if(store.get("tId")&&store.get("tTok"))startLive();
+}
+</script>
+</body>
+</html>
